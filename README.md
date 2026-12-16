@@ -2,6 +2,10 @@
 
 Ask questions about NSE stocks in plain English. A local LLM (Ollama) picks Python tools through LangChain; the tools do all the arithmetic.
 
+## Demo
+
+![Agent comparing Reliance and TCS](assets/demo.png)
+
 ## Tools
 
 - `get_return`: price return over a period
