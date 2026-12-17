@@ -11,6 +11,7 @@ Ask questions about NSE stocks in plain English. A local LLM (Ollama) picks Pyth
 - `get_return`: price return over a period
 - `get_risk`: volatility, maximum drawdown, Sharpe ratio
 - `backtest_sma`: moving-average crossover vs buy-and-hold
+- `find_ticker`: find ticker form cmp name
 
 ## Run
 
