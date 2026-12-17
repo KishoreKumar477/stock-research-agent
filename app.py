@@ -17,6 +17,24 @@ def get_close(ticker: str, period: str):
 
 
 @tool
+def find_ticker(company: str) -> dict:
+    """Find the Yahoo Finance ticker of an Indian company by name.
+    Always use this before other tools when the user gives a company name.
+
+    Args:
+        company: company name, e.g. Infosys
+    """
+    quotes = yf.Search(company, max_results=10).quotes
+    matches = [
+        {"ticker": q["symbol"], "name": q.get("longname") or q.get("shortname")}
+        for q in quotes
+        if q["symbol"].endswith((".NS", ".BO"))   # NSE or BSE only
+    ]
+    if not matches:
+        return {"error": f"No Indian listing found for {company}"}
+    return {"matches": matches}
+
+@tool
 def get_return(ticker: str, period: str = "1y") -> dict:
     """Get the percentage price return of a stock over a period.
 
@@ -106,23 +124,6 @@ def backtest_sma(ticker: str, fast: int = 20, slow: int = 50, period: str = "5y"
         "trades": int(trades.iloc[slow:].sum()),
     }
 
-@tool
-def find_ticker(company: str) -> dict:
-    """Find the Yahoo Finance ticker of an Indian company by name.
-    Always use this before other tools when the user gives a company name.
-
-    Args:
-        company: company name, e.g. Infosys
-    """
-    quotes = yf.Search(company, max_results=10).quotes
-    matches = [
-        {"ticker": q["symbol"], "name": q.get("longname") or q.get("shortname")}
-        for q in quotes
-        if q["symbol"].endswith((".NS", ".BO"))   # NSE or BSE only
-    ]
-    if not matches:
-        return {"error": f"No Indian listing found for {company}"}
-    return {"matches": matches}
 
 def main():
     agent = create_agent(
