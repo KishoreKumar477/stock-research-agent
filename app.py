@@ -11,10 +11,32 @@ RISK_FREE = 0.06  # assumed annual safe rate
 COST = 0.001      # assumed 0.1% cost per trade
 
 
+
+def build_agent():
+    """Build a stock research agent for NSE stocks."""
+
+    return create_agent(
+        model=ChatOllama(model=MODEL, temperature=0, reasoning=False),
+        tools=[get_return, get_risk, backtest_sma, find_ticker],
+        system_prompt=(
+            "You are a stock research assistant for Indian markets. "
+            "Get every number from your tools. Never estimate or calculate yourself. "
+            "No forecasts. Answer in simple words."
+            "If several companies match a name, ask the user which one they mean."
+            "Use these Yahoo tickers exactly, without adding .NS: "
+            "Nifty 50 = ^NSEI, Sensex = ^BSESN. "
+            "For gold, use GOLDBEES.NS and say it is a gold ETF, not the spot gold price."
+        ),
+        checkpointer=InMemorySaver(),
+    )
+
 def get_close(ticker: str, period: str):
     """Daily closing prices from Yahoo Finance."""
     return yf.Ticker(ticker).history(period=period)["Close"].dropna()
 
+
+# old or popular names that Yahoo search may miss
+ALIASES = {"zomato": ("ETERNAL.NS", "Eternal (formerly Zomato)")}
 
 @tool
 def find_ticker(company: str) -> dict:
@@ -24,6 +46,10 @@ def find_ticker(company: str) -> dict:
     Args:
         company: company name, e.g. Infosys
     """
+    key = company.strip().lower()
+    if key in ALIASES:
+        ticker, name = ALIASES[key]
+        return {"matches": [{"ticker": ticker, "name": name}]}
     quotes = yf.Search(company, max_results=10).quotes
     matches = [
         {"ticker": q["symbol"], "name": q.get("longname") or q.get("shortname")}
@@ -126,17 +152,7 @@ def backtest_sma(ticker: str, fast: int = 20, slow: int = 50, period: str = "5y"
 
 
 def main():
-    agent = create_agent(
-        model=ChatOllama(model=MODEL, temperature=0, reasoning=False),
-        tools=[get_return, get_risk, backtest_sma, find_ticker],
-        system_prompt=(
-            "You are a stock research assistant for Indian markets. "
-            "Get every number from your tools. Never estimate or calculate yourself. "
-            "No forecasts. Answer in simple words."
-            "If several companies match a name, ask the user which one they mean."
-        ),
-        checkpointer=InMemorySaver(),
-    )
+    agent = build_agent()
     config = {"configurable": {"thread_id": "cli"}}
 
     print("Ask about NSE stocks. Type 'exit' to quit.")
