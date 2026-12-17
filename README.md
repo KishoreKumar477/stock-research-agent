@@ -37,4 +37,5 @@ The crossover returned less than buy-and-hold on both stocks. It cut the worst f
 
 ## Limits
 
-Two stocks, one period, an assumed 0.1% trading cost and 6% risk-free rate, and no taxes. This is a learning project, not investment advice.
+Two stocks, one period, an assumed 0.1% trading cost and 6% risk-free rate, and no taxes. This is a learning project.
+
