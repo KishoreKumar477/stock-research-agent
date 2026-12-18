@@ -12,7 +12,7 @@ Ask questions about NSE stocks in plain English. A local LLM (Ollama) picks Pyth
 - `get_risk`: volatility, maximum drawdown, Sharpe ratio
 - `backtest_sma`: moving-average crossover vs buy-and-hold
 - `find_ticker`: find ticker form cmp name
-
+- `Middleware`: a cap of 8 tool calls per question, and a logger that prints each call with its timing
 ## Run
 
 ```bash
