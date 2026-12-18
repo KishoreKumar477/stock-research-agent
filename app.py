@@ -1,16 +1,24 @@
 """Stock research agent for NSE stocks, built with LangChain and a local Ollama model."""
-
+import time
 import yfinance as yf
 from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import InMemorySaver
+from langchain.agents.middleware import ToolCallLimitMiddleware, wrap_tool_call
 
 MODEL = "qwen3.5:9b"
 RISK_FREE = 0.06  # assumed annual safe rate
 COST = 0.001      # assumed 0.1% cost per trade
 
 
+@wrap_tool_call
+def log_tool_calls(request, handler):
+    call = request.tool_call
+    start = time.time()
+    result = handler(request)          # this is the tool actually running
+    print(f"  [tool] {call['name']} {call['args']} -> {time.time() - start:.1f}s")
+    return result
 
 def build_agent():
     """Build a stock research agent for NSE stocks."""
@@ -28,6 +36,10 @@ def build_agent():
             "For gold, use GOLDBEES.NS and say it is a gold ETF, not the spot gold price."
         ),
         checkpointer=InMemorySaver(),
+        middleware=[
+            ToolCallLimitMiddleware(run_limit=8, exit_behavior="end"),
+            log_tool_calls,
+            ],
     )
 
 def get_close(ticker: str, period: str):
