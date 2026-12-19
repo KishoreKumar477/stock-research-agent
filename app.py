@@ -5,20 +5,25 @@ from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import InMemorySaver
-from langchain.agents.middleware import ToolCallLimitMiddleware, wrap_tool_call
+from langchain.agents.middleware import ToolCallLimitMiddleware, wrap_tool_call, ToolRetryMiddleware
 
 MODEL = "qwen3.5:9b"
 RISK_FREE = 0.06  # assumed annual safe rate
 COST = 0.001      # assumed 0.1% cost per trade
+
+class DataFetchError(Exception):
+    """Yahoo returned no price data."""
 
 
 @wrap_tool_call
 def log_tool_calls(request, handler):
     call = request.tool_call
     start = time.time()
-    result = handler(request)          # this is the tool actually running
-    print(f"  [tool] {call['name']} {call['args']} -> {time.time() - start:.1f}s")
-    return result
+    try:
+        return handler(request)          # this is the tool actually running
+    finally:
+        print(f"  [tool] {call['name']} {call['args']} -> {time.time() - start:.1f}s")
+    
 
 def build_agent():
     """Build a stock research agent for NSE stocks."""
@@ -37,6 +42,13 @@ def build_agent():
         ),
         checkpointer=InMemorySaver(),
         middleware=[
+            ToolRetryMiddleware(
+                max_retries=2,
+                retry_on=(DataFetchError,),
+                initial_delay=1.0,
+                backoff_factor=2.0,
+                on_failure="continue",
+            ),
             ToolCallLimitMiddleware(run_limit=8, exit_behavior="end"),
             log_tool_calls,
             ],
@@ -44,8 +56,10 @@ def build_agent():
 
 def get_close(ticker: str, period: str):
     """Daily closing prices from Yahoo Finance."""
-    return yf.Ticker(ticker).history(period=period)["Close"].dropna()
-
+    close = yf.Ticker(ticker).history(period=period)["Close"].dropna()
+    if close.empty:
+        raise DataFetchError(f"No price data for {ticker} ({period})")
+    return close
 
 # old or popular names that Yahoo search may miss
 ALIASES = {"zomato": ("ETERNAL.NS", "Eternal (formerly Zomato)")}
