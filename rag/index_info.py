@@ -1,4 +1,4 @@
-from RAG.index import get_store, INDEX_DIR
+from rag.index import get_store, INDEX_DIR
 
 store = get_store()
 lengths = [len(t) for t in store.get()["documents"]]

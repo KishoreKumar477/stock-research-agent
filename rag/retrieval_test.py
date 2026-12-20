@@ -1,7 +1,7 @@
-from RAG.index import get_store
+from rag.index import get_store
 
 import os
-from RAG.index import get_store, INDEX_DIR
+from rag.index import get_store, INDEX_DIR
 
 K = int(os.environ.get("K", "5"))   # keep K=5 to match search_reports in app.py
 print("index:", INDEX_DIR, "| K =", K)

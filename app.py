@@ -12,7 +12,7 @@ from langchain.tools import tool
 from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import InMemorySaver
 
-from RAG.index import REPORTS, get_store
+from rag.index import REPORTS, get_store
 
 MODEL = "qwen3.5:9b"
 RISK_FREE = 0.06  # assumed annual safe rate
