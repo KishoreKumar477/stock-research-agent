@@ -14,8 +14,8 @@ ROOT = RAG_DIR.parent                 # the project folder
 INDEX_DIR = os.environ.get("RAG_INDEX_DIR", str(RAG_DIR / "chroma_db"))
 REPORTS = {"RELIANCE.NS": str(ROOT / "reports" / "RELIANCE_2025-26.pdf")}
 
-CHUNK_SIZE = 600
-CHUNK_OVERLAP = 100
+CHUNK_SIZE = 1000
+CHUNK_OVERLAP = 150
 
 def load_report(path, ticker):
     docs = []

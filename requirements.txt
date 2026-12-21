@@ -3,3 +3,4 @@ langchain-ollama
 langgraph
 yfinance
 pandas
+rank-bm25

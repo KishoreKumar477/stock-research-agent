@@ -13,6 +13,7 @@ from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import InMemorySaver
 
 from rag.index import REPORTS, get_store
+from rag.hybrid import HybridSearch
 
 MODEL = "qwen3.5:9b"
 RISK_FREE = 0.06  # assumed annual safe rate
@@ -24,6 +25,7 @@ LAST_SOURCES = []   # pages shown to the model during the current question
 ALIASES = {"zomato": ("ETERNAL.NS", "Eternal (formerly Zomato)")}
 
 store = get_store()
+hybrids = {ticker: HybridSearch(ticker) for ticker in REPORTS}   # builds the keyword index once
 
 
 class DataFetchError(Exception):
@@ -163,7 +165,7 @@ def search_reports(question: str, ticker: str) -> dict:
     if ticker not in REPORTS:
         return {"error": f"No annual report is indexed for {ticker}. Available: {list(REPORTS)}"}
 
-    docs = store.similarity_search(question, k=4, filter={"ticker": ticker})
+    docs = hybrids[ticker].search(question, k=8)
     passages = [
         {
             "source": f"{ticker} annual report 2025-26, PDF page {d.metadata['pdf_page']} ({d.metadata['side']})",
