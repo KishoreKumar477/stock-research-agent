@@ -20,6 +20,8 @@ RISK_FREE = 0.06  # assumed annual safe rate
 COST = 0.001      # assumed 0.1% cost per trade
 
 LAST_SOURCES = []   # pages shown to the model during the current question
+LAST_PASSAGES = []   # passage texts shown during the current question (used by eval_answers.py)
+
 
 # old or popular names that Yahoo search may miss
 ALIASES = {"zomato": ("ETERNAL.NS", "Eternal (formerly Zomato)")}
@@ -159,7 +161,7 @@ def search_reports(question: str, ticker: str) -> dict:
     Do NOT use it for prices, returns, risk numbers or backtests.
 
     Args:
-        question: what to look for, in plain words
+        question: specific search words for the facts wanted (names, figures, terms)
         ticker: Yahoo ticker of the company, e.g. RELIANCE.NS
     """
     if ticker not in REPORTS:
@@ -174,6 +176,7 @@ def search_reports(question: str, ticker: str) -> dict:
         for d in docs
     ]
     LAST_SOURCES.extend(p["source"] for p in passages)
+    LAST_PASSAGES.extend(p["text"] for p in passages)
     return {"passages": passages}
 
 
@@ -212,6 +215,9 @@ def build_agent():
             "Report risks only when asked about risks. "
             "When nothing relevant is found, say you did not find it in the passages, "
             "not that the report does not mention it. "
+            "If a question covers several segments, companies or topics, call search_reports "
+            "once for each, with specific search words naming the facts wanted, such as "
+            "'number of stores customers transactions' or 'workforce employees'. "
         ),
         middleware=[
             ToolRetryMiddleware(
