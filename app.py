@@ -62,7 +62,13 @@ def find_ticker(company: str) -> dict:
         if q["symbol"].endswith((".NS", ".BO"))   # NSE or BSE only
     ]
     if not matches:
-        return {"error": f"No Indian listing found for {company}"}
+        return {
+            "error": (
+                f"No Indian listing found for {company}. If it is a business segment of a "
+                f"company whose annual report is indexed, call search_reports with one of "
+                f"these tickers: {list(REPORTS)}"
+            )
+        }
     return {"matches": matches}
 
 
