@@ -6,3 +6,5 @@ reports/
 *.pdf
 __pycache__/
 rag/chroma_db*/
+output/
+output/
