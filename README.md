@@ -33,6 +33,17 @@ question -> agent picks tools -> tools fetch prices / search the report -> answe
 - **Middleware:** retry with backoff when Yahoo returns no data, a cap of 8 tool calls per question, and a logger that prints each call with its timing.
 - **Sources:** the code prints which report pages the agent was shown, so claims can be checked. These are pages the model *read*, not proof that every claim came from them.
 
+## Verified report pipeline (LangGraph)
+
+`python quant_graph.py INFY.NS` builds a short research report as a fixed graph:
+
+`fetch` (return, risk, backtest) -> `draft` (model writes the report) -> `verify` (plain Python checks every number in the draft exists in the data) -> done, or back to `draft` once with the problems listed.
+
+- The loop is capped at two attempts. If the second draft still fails, the report is saved marked `UNVERIFIED` with the problems listed.
+- The check catches invented figures, not wrong meanings (a real number attached to the wrong label would pass).
+- `FORCE_ERROR=1 python quant_graph.py INFY.NS` adds a made-up sentence to the first draft, to demonstrate the retry.
+- Reports are written to `output/` (not in git).
+
 ## Annual report search (RAG)
 
 - PyMuPDF text extraction. The report's two-page spreads are split into left and right halves before extraction, so columns from different pages don't mix.
